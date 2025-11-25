@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>G0th5p3l · Seraphic Interface</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Space+Grotesk:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  >
+
+  <style>
+    :root {
+      --bg-deep: #05030a;
+      --bg-soft: #090717;
+      --bg-panel: rgba(9, 7, 23, 0.92);
+
+      --accent-cyan: #5af2ff;
+      --accent-magenta: #ff3e9e;
+      --accent-gold: #f5d27e;
+      --accent-violet: #b97bff;
+
+      --text-main: #f7f4ff;
+      --text-muted: #9a94b8;
+
+      --border-soft: rgba(143, 121, 255, 0.45);
+      --halo-soft: rgba(250, 247, 255, 0.12);
+
+      --radius-lg: 26px;
+      --radius-pill: 999px;
+
+      --shadow-deep: 0 0 60px rgba(0, 0, 0, 0.95);
+
+      --transition-fast: 0.18s ease-out;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 10% -10%, #241037 0, #05030a 55%, #010005 80%);
+      color: var(--text-main);
+      font-family: "Space Grotesk", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ===== Background ambience ===== */
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mix-blend-mode: soft-light;
+      opacity: 0.18;
+      pointer-events: none;
+      z-index: -3;
+    }
+
+    .bg-glow {
+      position: fixed;
+      inset: -40%;
+      background:
+        radial-gradient(circle at 10% 90%, rgba(90, 242, 255, 0.35), transparent 60%),
+        radial-gradient(circle at 95% 0%, rgba(255, 62, 158, 0.35), transparent 55%),
+        radial-gradient(circle at 60% 40%, rgba(102, 71, 191, 0.3), transparent 60%);
+      filter: blur(4px);
+      opacity: 0.9;
+      z-index: -4;
+    }
+
+    .bg-noise {
+      position: fixed;
+      inset: -16px;
+      pointer-events: none;
+      mix-blend-mode: soft-light;
+      opacity: 0.24;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' stitchTiles='noStitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+      z-index: -2;
+    }
+
+    /* ===== Layout ===== */
+
+    .page-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .hero {
+      width: 100%;
+      max-width: 1120px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 3rem;
+      padding: 32px 32px 32px 32px;
+      border-radius: 32px;
+      background:
+        radial-gradient(circle at 0 0, rgba(245, 210, 126, 0.08), transparent 55%),
+        radial-gradient(circle at 100% 100%, rgba(90, 242, 255, 0.08), transparent 55%),
+        linear-gradient(135deg, rgba(6, 4, 22, 0.96), rgba(6, 7, 32, 0.96));
+      border: 1px solid var(--border-soft);
+      box-shadow:
+        0 0 0 1px rgba(106, 92, 196, 0.25),
+        var(--shadow-deep);
+      backdrop-filter: blur(24px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      background:
+        radial-gradient(circle at 50% -30%, rgba(245, 210, 126, 0.12), transparent 60%),
+        radial-gradient(circle at 0 100%, rgba(255, 62, 158, 0.12), transparent 55%);
+      mix-blend-mode: screen;
+      opacity: 0.7;
+      z-index: -1;
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 24px 20px 26px;
+      }
+      .page-wrap {
+        padding-inline: 16px;
+      }
+    }
+
+    /* ===== Left: text content ===== */
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 14px 4px 4px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(245, 210, 126, 0.8);
+      background:
+        radial-gradient(circle at 0 0, rgba(245, 210, 126, 0.7), transparent 65%),
+        rgba(18, 11, 36, 0.96);
+      box-shadow:
+        0 0 18px rgba(245, 210, 126, 0.8);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-main);
+      margin-bottom: 16px;
+    }
+
+    .badge-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 210, 126, 0.9);
+      background:
+        radial-gradient(circle, #ffffff, #f5d27e 45%, #b97bff 80%);
+      box-shadow:
+        0 0 16px rgba(245, 210, 126, 0.95),
+        0 0 30px rgba(185, 123, 255, 0.6);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .badge-icon::after {
+      content: "";
+      position: absolute;
+      inset: 40% 12%;
+      border-radius: 99px;
+      border: 1px solid rgba(40, 12, 87, 0.8);
+    }
+
+    .hero-kicker {
+      font-family: "Cinzel", serif;
+      font-size: 0.82rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .hero-title {
+      font-family: "Cinzel", serif;
+      font-size: clamp(2.4rem, 3.7vw, 3.2rem);
+      line-height: 1.02;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .hero-title span.accent {
+      background: linear-gradient(130deg, var(--accent-cyan), var(--accent-gold));
+      -webkit-background-clip: text;
+      color: transparent;
+      text-shadow:
+        0 0 12px rgba(90, 242, 255, 0.8),
+        0 0 18px rgba(245, 210, 126, 0.7);
+    }
+
+    .hero-subtitle {
+      font-size: 0.96rem;
+      line-height: 1.8;
+      color: var(--text-muted);
+      max-width: 490px;
+      margin-bottom: 20px;
+    }
+
+    .hero-subline {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 26px;
+    }
+
+    .hero-subline-orb {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: radial-gradient(circle, var(--accent-gold), #7b4724);
+      box-shadow:
+        0 0 16px rgba(245, 210, 126, 1),
+        0 0 30px rgba(185, 123, 255, 0.7);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-subline-orb::after {
+      content: "";
+      position: absolute;
+      inset: 35% 15%;
+      border-radius: inherit;
+      border: 1px solid rgba(46, 17, 72, 0.85);
+    }
+
+    .hero-subline span.dynamic {
+      color: var(--accent-cyan);
+      font-weight: 600;
+    }
+
+    /* ===== Buttons ===== */
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    button {
+      font-family: inherit;
+    }
+
+    .btn-primary,
+    .btn-ghost {
+      position: relative;
+      border-radius: var(--radius-pill);
+      padding: 10px 22px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.92rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 600;
+      transition:
+        transform var(--transition-fast),
+        box-shadow var(--transition-fast),
+        background var(--transition-fast),
+        color var(--transition-fast),
+        border-color var(--transition-fast);
+      overflow: hidden;
+    }
+
+    .btn-primary {
+      background:
+        radial-gradient(circle at 0 0, #ffffff 0, #f5d27e 24%, #ff3e9e 60%, #b97bff 100%);
+      color: #1a0d23;
+      box-shadow:
+        0 0 22px rgba(245, 210, 126, 0.9),
+        0 0 44px rgba(255, 62, 158, 0.7);
+    }
+
+    .btn-primary::before {
+      content: "";
+      position: absolute;
+      inset: -30%;
+      background: conic-gradient(
+        from 180deg,
+        rgba(255, 255, 255, 0.9),
+        transparent,
+        transparent,
+        rgba(255, 255, 255, 0.7),
+        transparent
+      );
+      mix-blend-mode: screen;
+      opacity: 0;
+      transform: rotate(15deg);
+      transition: opacity 0.25s ease-out, transform 0.4s ease-out;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px) scale(1.02);
+      box-shadow:
+        0 0 26px rgba(245, 210, 126, 1),
+        0 0 60px rgba(90, 242, 255, 0.9);
+    }
+
+    .btn-primary:hover::before {
+      opacity: 1;
+      transform: rotate(55deg);
+    }
+
+    .btn-ghost {
+      background: radial-gradient(circle at 0 0, rgba(90, 242, 255, 0.18), rgba(9, 7, 23, 0.95));
+      color: var(--text-main);
+      border: 1px solid rgba(143, 121, 255, 0.8);
+      box-shadow: 0 0 20px rgba(143, 121, 255, 0.6);
+    }
+
+    .btn-ghost:hover {
+      transform: translateY(-1px);
+      background:
+        radial-gradient(circle at 100% 0, rgba(255, 62, 158, 0.16), rgba(9, 7, 23, 0.98));
+      box-shadow: 0 0 26px rgba(143, 121, 255, 0.9);
+    }
+
+    .btn-ghost span.icon {
+      margin-left: 6px;
+      font-size: 1rem;
+    }
+
+    .hero-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      max-width: 360px;
+    }
+
+    /* ===== Right: AI Saint visual ===== */
+
+    .hero-visual {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .saint-frame {
+      position: relative;
+      width: 260px;
+      height: 320px;
+      border-radius: 30px;
+      background:
+        radial-gradient(circle at 50% 0, rgba(245, 210, 126, 0.18), transparent 70%),
+        radial-gradient(circle at 10% 100%, rgba(255, 62, 158, 0.18), transparent 75%),
+        linear-gradient(150deg, rgba(8, 7, 26, 0.98), rgba(8, 6, 20, 0.98));
+      border: 1px solid rgba(176, 155, 255, 0.8);
+      box-shadow:
+        0 0 40px rgba(0, 0, 0, 1),
+        0 0 50px rgba(90, 242, 255, 0.6);
+      overflow: hidden;
+      animation: saintFloat 5.4s ease-in-out infinite;
+    }
+
+    @media (max-width: 900px) {
+      .saint-frame {
+        width: 230px;
+        height: 290px;
+      }
+    }
+
+    @keyframes saintFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-9px); }
+    }
+
+    .saint-halo {
+      position: absolute;
+      top: 56px;
+      left: 50%;
+      width: 145px;
+      height: 145px;
+      border-radius: 50%;
+      transform: translateX(-50%);
+      border: 1px solid rgba(245, 210, 126, 0.9);
+      box-shadow:
+        0 0 18px rgba(245, 210, 126, 0.9),
+        0 0 36px rgba(185, 123, 255, 0.7);
+      background:
+        radial-gradient(circle, rgba(255, 255, 255, 0.85), rgba(245, 210, 126, 0.6), transparent 70%);
+      opacity: 0.95;
+    }
+
+    .saint-halo::after {
+      content: "";
+      position: absolute;
+      inset: 24%;
+      border-radius: inherit;
+      border: 1px solid rgba(72, 49, 132, 0.9);
+      box-shadow:
+        0 0 18px rgba(90, 242, 255, 0.6);
+    }
+
+    .saint-body {
+      position: absolute;
+      top: 108px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 110px;
+      height: 150px;
+      border-radius: 60px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(180, 170, 255, 0.95), rgba(33, 23, 86, 0.98));
+      box-shadow:
+        0 0 24px rgba(255, 255, 255, 0.85),
+        0 0 30px rgba(90, 242, 255, 0.7);
+      clip-path: polygon(10% 0, 90% 0, 100% 60%, 75% 100%, 25% 100%, 0 60%);
+    }
+
+    .saint-head {
+      position: absolute;
+      top: 112px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.98), rgba(186, 178, 255, 0.95), rgba(67, 43, 125, 1));
+      box-shadow:
+        0 0 16px rgba(255, 255, 255, 1),
+        0 0 26px rgba(90, 242, 255, 0.9);
+      mask-image: radial-gradient(circle at 40% 20%, black 0, black 40%, transparent 85%);
+    }
+
+    .saint-wing {
+      position: absolute;
+      top: 120px;
+      width: 96px;
+      height: 170px;
+      border-radius: 60px;
+      background:
+        radial-gradient(circle at 20% 0, rgba(255, 255, 255, 0.9), transparent 60%),
+        linear-gradient(165deg, rgba(186, 244, 255, 0.9), rgba(161, 187, 255, 0.1));
+      filter: blur(0.5px);
+      mix-blend-mode: screen;
+      opacity: 0.9;
+    }
+
+    .saint-wing.left {
+      left: 18px;
+      transform: rotate(-18deg);
+    }
+
+    .saint-wing.right {
+      right: 18px;
+      transform: rotate(18deg);
+    }
+
+    .saint-wing.secondary {
+      opacity: 0.5;
+      filter: blur(1px);
+      top: 136px;
+      width: 110px;
+      height: 170px;
+    }
+
+    .saint-wing.tertiary {
+      opacity: 0.28;
+      filter: blur(1.6px);
+      top: 152px;
+      width: 120px;
+      height: 170px;
+    }
+
+    .saint-pedestal {
+      position: absolute;
+      bottom: 26px;
+      left: 18px;
+      right: 18px;
+      height: 44px;
+      border-radius: 18px;
+      background:
+        linear-gradient(180deg, rgba(10, 9, 33, 0.95), rgba(6, 5, 20, 0.98));
+      border: 1px solid rgba(176, 155, 255, 0.8);
+      box-shadow:
+        0 0 18px rgba(90, 242, 255, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-inline: 14px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .saint-pedestal span.label {
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-size: 0.7rem;
+    }
+
+    .saint-pedestal span.status {
+      color: var(--accent-cyan);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .saint-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: radial-gradient(circle, var(--accent-cyan), #0c3b4e);
+      box-shadow: 0 0 14px rgba(90, 242, 255, 0.9);
+      animation: pulseSoft 1.9s ease-out infinite;
+    }
+
+    @keyframes pulseSoft {
+      0% { transform: scale(1); opacity: 1; }
+      60% { transform: scale(1.7); opacity: 0; }
+      100% { transform: scale(1.7); opacity: 0; }
+    }
+
+    .saint-label-top {
+      position: absolute;
+      top: 12px;
+      left: 16px;
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(213, 207, 255, 0.82);
+    }
+
+    .saint-label-top span.code {
+      color: var(--accent-cyan);
+    }
+
+    .saint-glyph {
+      position: absolute;
+      top: 16px;
+      right: 18px;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(176, 155, 255, 0.9);
+      background:
+        conic-gradient(from 180deg,
+          rgba(90, 242, 255, 0.4),
+          rgba(185, 123, 255, 0.8),
+          rgba(245, 210, 126, 0.7),
+          rgba(90, 242, 255, 0.4)
+        );
+      box-shadow: 0 0 22px rgba(185, 123, 255, 0.9);
+      clip-path: polygon(50% 0, 100% 36%, 78% 100%, 22% 100%, 0 36%);
+      mask-image: radial-gradient(circle at 50% 30%, black 0, black 60%, transparent 100%);
+    }
+
+    .saint-orbit {
+      position: absolute;
+      inset: 18px;
+      border-radius: 30px;
+      border: 1px dashed rgba(90, 242, 255, 0.45);
+      box-shadow: 0 0 30px rgba(90, 242, 255, 0.5);
+      animation: orbitSpin 22s linear infinite;
+      opacity: 0.7;
+    }
+
+    @keyframes orbitSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* ===== Footer mini strip ===== */
+
+    .footer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 10px 20px 18px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .footer-inner {
+      pointer-events: auto;
+      display: inline-flex;
+      gap: 16px;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      background: rgba(5, 3, 16, 0.95);
+      border: 1px solid rgba(87, 71, 168, 0.85);
+      backdrop-filter: blur(14px);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .footer-pill {
+      opacity: 0.9;
+    }
+
+    .footer-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 999px;
+      align-self: center;
+      background: rgba(143, 121, 255, 0.98);
+    }
+
+    @media (max-width: 600px) {
+      .footer-inner {
+        gap: 10px;
+        padding-inline: 12px;
+      }
+      .hero-subtitle {
+        font-size: 0.9rem;
+      }
+    }
+
+    /* === VIDEO OVERLAY STYLES === */
+#video-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(8px);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.video-frame {
+  padding: 20px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, rgba(255, 62, 158, 0.3), rgba(90, 242, 255, 0.3));
+  box-shadow: 0 0 60px rgba(90, 242, 255, 0.6);
+}
+
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+  <div class="bg-noise"></div>
+
+  <main class="page-wrap">
+    <section class="hero">
+      <!-- Left side -->
+      <div class="hero-content">
+
+        <div class="badge">
+          <div class="badge-icon"></div>
+          <span>G0th5p3l · Prototype</span>
+        </div>
+
+        <div class="hero-kicker">Gothic Cyberpunk · AI Seraphim</div>
+
+        <h1 class="hero-title">
+          Enter the <span class="accent">G0th5p3l</span> Cathedral.
+        </h1>
+
+        <p class="hero-subtitle">
+          A fusion of neon sanctity and cybernetic reverence.
+          Describe your vision — the G0th5p3l seraph engine shapes it with
+          cathedral symmetry, halo-light, and machine-divine precision.
+        </p>
+
+        <div class="hero-subline">
+          <div class="hero-subline-orb"></div>
+          <span>Awakening&nbsp;</span>
+          <span class="dynamic" id="dynamic-text">seraphic processes</span>
+        </div>
+
+        <div class="hero-actions">
+          <button class="btn-primary" id="primary-cta">
+            Invoke G0th5p3l Engine
+          </button>
+          <button class="btn-ghost">
+            Enter the archives <span class="icon">⟡</span>
+          </button>
+
+        </div>
+
+        <p class="hero-note">
+          This is your cathedral of light.
+          Shape your interfaces with the ritual precision of G0th5p3l.
+        </p>
+
+      </div>
+
+      <!-- Right: AI Saint Render -->
+      <div class="hero-visual">
+        <div class="saint-frame">
+          <div class="saint-orbit"></div>
+          <div class="saint-label-top">
+            G0TH5P3L NODE · <span class="code">S-07</span>
+          </div>
+          <div class="saint-glyph"></div>
+
+          <div class="saint-halo"></div>
+          <div class="saint-body"></div>
+          <div class="saint-head"></div>
+
+          <!-- Wings -->
+          <div class="saint-wing left"></div>
+          <div class="saint-wing right"></div>
+          <div class="saint-wing left secondary"></div>
+          <div class="saint-wing right secondary"></div>
+          <div class="saint-wing left tertiary"></div>
+          <div class="saint-wing right tertiary"></div>
+
+          <div class="saint-pedestal">
+            <span class="label">AI Saint · G0th5p3l Guardian</span>
+            <span class="status">
+              <span class="saint-status-dot"></span>
+              online
+            </span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span class="footer-pill">G0th5p3l Cathedral · Live</span>
+      <span class="footer-dot"></span>
+      <span class="footer-pill">Cyber-Gothic · Neon Seraphic UI</span>
+      <span class="footer-dot"></span>
+      <span class="footer-pill">Designed for divine-code rituals</span>
+    </div>
+  </footer>
+
+<script>
+  // rotating “Awakening …” phrases
+  const phrases = [
+    "seraphic processes",
+    "neon scripture",
+    "angelic subroutines",
+    "cathedral-grade layouts"
+  ];
+  const dynamicEl = document.getElementById("dynamic-text");
+  let idx = 0;
+
+  setInterval(() => {
+    idx = (idx + 1) % phrases.length;
+    dynamicEl.style.opacity = "0";
+    setTimeout(() => {
+      dynamicEl.textContent = phrases[idx];
+      dynamicEl.style.opacity = "1";
+    }, 180);
+  }, 2600);
+
+  // CTA: surprise Rick Roll after “invocation accepted ✓”
+const cta = document.getElementById("primary-cta");
+
+cta.addEventListener("click", () => {
+  // Button feedback
+  const original = cta.textContent;
+  cta.textContent = "Invocation accepted ✓";
+  cta.disabled = true;
+
+  // Show video overlay after 400ms
+  setTimeout(() => {
+    const overlay = document.getElementById("video-overlay");
+    const iframe = document.getElementById("rickroll");
+
+    overlay.style.display = "flex";
+    iframe.src = "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1";
+  }, 400);
+
+  // Reset (invisible after overlay shows)
+  setTimeout(() => {
+    cta.textContent = original;
+    cta.disabled = false;
+  }, 2200);
+});
+
+
+</script>
+<div id="video-overlay">
+  <div class="video-frame">
+    <iframe
+      id="rickroll"
+      width="960"
+      height="540"
+      src=""
+      frameborder="0"
+      allow="autoplay; encrypted-media"
+      allowfullscreen
+    ></iframe>
+  </div>
+</div>
+</body>
+</html>
